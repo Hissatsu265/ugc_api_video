@@ -270,11 +270,9 @@ def schedule(payload: RequestPayload) -> list[VideoRequest]:
         ))
 
     i = 0
-    
-
     while i < len(payload.scenes):
         current = payload.scenes[i]
-        img = get_image_url(current, payload)
+
         # Lipsync — luôn đứng độc lập
         if current.scene_type == "lipsync":
             slot  = pick_slot(current.duration, model)
@@ -288,8 +286,8 @@ def schedule(payload: RequestPayload) -> list[VideoRequest]:
                 scene_ids     = [current.scene_id],
                 prompts       = [current.prompt],
                 merged_prompt = current.prompt,
-                # images        = [payload.avatar_url] if payload.avatar_url else [],
-                images = [img] if img else [],
+                images        = ([get_image_url(current, payload)] if get_image_url(current, payload) else
+                                  ([payload.avatar_url] if payload.avatar_url else [])),
                 price         = price,
                 notes         = [f"Lipsync riêng | {current.duration:.0f}s × $0.04 = ${price.usd:.3f}"],
             ))

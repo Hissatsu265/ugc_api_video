@@ -27,8 +27,33 @@ settings = get_settings()
 async def generate(req: VideoGenerateRequest):
     job_id = str(uuid.uuid4())
 
+    # ── Tách audio_url khỏi scene non-lipsync ────────────────────────────────
+    # Scene non-lipsync có audio_url → tách ra để merge sau khi video xong,
+    # xóa khỏi scene data để không ảnh hưởng scheduler/prompt.
+    # Scene lipsync giữ nguyên audio_url (APIFREE cần nó).
+    scenes_raw    = req.model_dump()["scenes"]
+    non_lipsync_audio: dict[str, str] = {}   # scene_id → audio_url
+
+    for scene in scenes_raw:
+        if scene.get("scene_type") != "lipsync" and scene.get("audio_url"):
+            non_lipsync_audio[scene["scene_id"]] = scene["audio_url"]
+            scene["audio_url"] = None   # xóa khỏi input trước khi parse
+
+    # scenes_input_with_audio: giữ bản gốc (có audio_url) để merge sau này
+    scenes_input_with_audio = req.model_dump()["scenes"]
+    for scene in scenes_input_with_audio:
+        if scene.get("scene_type") != "lipsync":
+            scene["audio_url"] = non_lipsync_audio.get(scene["scene_id"])
+
+    req_data = req.model_dump()
+    req_data["scenes"] = scenes_raw   # scenes đã xóa audio_url non-lipsync
+
     try:
-        payload = parse_payload(req.model_dump())
+        payload = parse_payload(req_data)
+        logger.info("scenes_raw audio check: %s", [(s['scene_id'], s.get('audio_url')) for s in req_data['scenes']])
+        print("Scenes with audio URLs:=====================")
+        for s in req_data['scenes']:
+            print(f"  - {s['scene_id']}: {s.get('audio_url')}")
         plan    = schedule(payload)
     except (ValueError, KeyError) as e:
         raise HTTPException(status_code=422, detail=str(e))
@@ -47,6 +72,7 @@ async def generate(req: VideoGenerateRequest):
         for vr in plan
     ]
 
+    # audio_urls cho lipsync (APIFREE cần)
     audio_urls = {s.scene_id: s.audio_url for s in payload.scenes if s.audio_url}
 
     try:
@@ -109,12 +135,13 @@ async def generate(req: VideoGenerateRequest):
     # ── Fire-and-forget executor ──────────────────────────────────────────────
     asyncio.create_task(
         execute_plan(
-            job_id     = job_id,
-            plan       = plan,
-            job        = job,
-            ratio      = req.ratio,
-            audio_urls = audio_urls,
-            veo_model  = req.veo_model,
+            job_id       = job_id,
+            plan         = plan,
+            job          = job,
+            ratio        = req.ratio,
+            audio_urls   = audio_urls,
+            veo_model    = req.veo_model,
+            scenes_input = scenes_input_with_audio,
         )
     )
 

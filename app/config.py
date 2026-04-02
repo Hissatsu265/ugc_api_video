@@ -44,8 +44,13 @@ class Settings(BaseSettings):
     mongodb_db_name: str = "anymateme_eduhub_prod"
     mongodb_jobs_collection: str = "video_jobs-ugc"
 
+    # Directus
+    directus_url:          str = "https://cms.anymateme.shop"
+    directus_access_token: str = ""
+    directus_folder_id:    str = ""
+
     # CORS
-    cors_origins: str = "*"
+    cors_origins: str = "*" 
 
     @property
     def public_base_url(self) -> str:

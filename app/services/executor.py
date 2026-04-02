@@ -196,6 +196,11 @@ async def _run_upscale(job_id: str, req: VideoRequest, req_state: RequestState,
         job.notify_progress()
         return None
 
+    # Chờ KIE.AI xử lý xong video 720p trước khi upscale
+    # (callback về không có nghĩa là video đã sẵn sàng để upscale ngay)
+    logger.info("Waiting 10s before upscale to let KIE.AI finalize video %s...", task_id_720p)
+    await asyncio.sleep(10)
+
     # Step 2: upscale
     for attempt in range(settings.max_retries + 1):
         if attempt > 0:
@@ -273,22 +278,21 @@ async def _run_generate(job_id: str, req: VideoRequest, req_state: RequestState,
 # ── Main executor ─────────────────────────────────────────────────────────────
 
 async def execute_plan(
-    job_id:     str,
-    plan:       list[VideoRequest],
-    job:        JobEntry,
-    ratio:      str,
-    audio_urls: dict[str, str],
-    veo_model:  str = "veo3_fast",
+    job_id:       str,
+    plan:         list[VideoRequest],
+    job:          JobEntry,
+    ratio:        str,
+    audio_urls:   dict[str, str],
+    veo_model:    str = "veo3_fast",
+    scenes_input: list | None = None,
 ) -> None:
     """
     Chạy execution plan với concurrent execution.
-
-    Thuật toán:
-      1. Phân loại: independent (không extend) vs dependent (extend từ req khác)
-      2. Launch tất cả independent song song qua asyncio.gather
-      3. Khi 1 req xong → check xem có req nào đang chờ nó không → launch tiếp
+    scenes_input: raw scene dicts từ request (có audio_url + duration) để merge audio.
     """
-    completed: dict[str, str] = {}          # req_id → video_url
+    from app.services.audio_service import merge_single, merge_multi, build_scene_audio_list
+
+    completed: dict[str, str] = {}
     done_events: dict[str, asyncio.Event] = {req.request_id: asyncio.Event() for req in plan}
 
     async def run_one(req: VideoRequest) -> None:
@@ -331,6 +335,37 @@ async def execute_plan(
             video_url = await _run_generate(job_id, req, req_state, job, ratio, veo_model, completed)
 
         if video_url:
+            # ── Audio merge ───────────────────────────────────────────────
+            # Lipsync không merge (APIFREE đã có audio sẵn)
+            if req.request_type != "lipsync" and scenes_input:
+                try:
+                    audio_scenes = build_scene_audio_list(
+                        req.scene_ids, scenes_input
+                    )
+                    if audio_scenes:
+                        logger.info(
+                            "Merging audio for %s: %d track(s)",
+                            req.request_id, len(audio_scenes),
+                        )
+                        if len(audio_scenes) == 1:
+                            merged = await merge_single(
+                                video_url, audio_scenes[0]["audio_url"]
+                            )
+                        else:
+                            merged = await merge_multi(video_url, audio_scenes)
+                        video_url = f"file://{merged}"
+                        # Update req_state.video_url với bản đã merge
+                        for r in job.requests:
+                            if r.request_id == req.request_id:
+                                r.video_url = video_url
+                                break
+                        logger.info("Audio merge done: %s", merged)
+                except Exception as e:
+                    logger.error(
+                        "Audio merge failed for %s: %s — using original video",
+                        req.request_id, e,
+                    )
+
             completed[req.request_id] = video_url
 
         # Set event để unblock các request đang chờ extend từ cái này
@@ -339,13 +374,77 @@ async def execute_plan(
     # Launch tất cả concurrent — asyncio.gather + dependency handled bên trong run_one
     await asyncio.gather(*[run_one(req) for req in plan], return_exceptions=True)
 
-    # Finalize
+    # ── Finalize: collect clip paths (theo đúng thứ tự plan) ────────────────
+    # req_id → local path (hoặc remote URL nếu chưa merge)
+    clip_paths_ordered: list[str] = []
+    for req in plan:
+        if req.request_id.endswith("_gen"):
+            continue
+        for r in job.requests:
+            if r.request_id == req.request_id and r.video_url:
+                # video_url là "file://..." nếu đã merge, hoặc remote URL nếu không có audio
+                path = r.video_url.replace("file://", "") if r.video_url.startswith("file://") else None
+                if path:
+                    clip_paths_ordered.append(path)
+                else:
+                    # Remote URL — download về để concat
+                    clip_paths_ordered.append(r.video_url)
+                break
+
+    final_url: str | None = None
+
+    if clip_paths_ordered:
+        try:
+            from app.services.audio_service import concat_videos, _download, _safe_remove
+            from app.services.directus_service import upload_video
+            from pathlib import Path
+
+            # Download các remote URL về local trước khi concat
+            local_clips: list[str] = []
+            downloaded_tmp: list[Path] = []
+            for cp in clip_paths_ordered:
+                if cp.startswith("http"):
+                    local = await _download(cp, ".mp4")
+                    local_clips.append(str(local))
+                    downloaded_tmp.append(local)
+                else:
+                    local_clips.append(cp)
+
+            # Concat
+            final_local = await concat_videos(local_clips)
+
+            # Upload lên Directus
+            import uuid as _uuid
+            fname = f"video_{job_id[:8]}_{_uuid.uuid4().hex[:6]}.mp4"
+            final_url = await upload_video(final_local, filename=fname)
+
+            # Dọn tmp
+            _safe_remove(Path(final_local))
+            for p in downloaded_tmp:
+                _safe_remove(p)
+            # Dọn các clip đã merge
+            for cp in clip_paths_ordered:
+                if not cp.startswith("http"):
+                    _safe_remove(Path(cp))
+
+            logger.info("Final video uploaded: %s", final_url)
+
+        except Exception as e:
+            logger.error("Concat/upload failed: %s — returning individual clips", e)
+            final_url = None
+
     if not job.event.is_set():
-        job.video_urls = [r.video_url for r in job.requests
-                          if r.video_url and not r.request_id.endswith("_gen")]
+        job.video_urls = [final_url] if final_url else [
+            r.video_url for r in job.requests
+            if r.video_url and not r.request_id.endswith("_gen")
+        ]
         job.status = "done"
         job.event.set()
         job.notify_progress()
+    else:
+        # event đã set từ job_store.resolve — cập nhật video_urls với final
+        if final_url:
+            job.video_urls = [final_url]
 
     # Log + MongoDB final update
     jlog.log_job_done(job_id, job.video_urls)

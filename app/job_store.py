@@ -69,7 +69,9 @@ class JobEntry:
         return min(95, max(0, int(raw)))
 
     def all_done(self) -> bool:
-        return all(r.status in ("done", "failed") for r in self.requests)
+        # Bỏ qua các _gen internal step của upscale flow
+        real = [r for r in self.requests if not r.request_id.endswith("_gen")]
+        return all(r.status in ("done", "failed") for r in real)
 
     def notify_progress(self) -> None:
         self.progress_event.set()

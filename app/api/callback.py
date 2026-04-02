@@ -12,7 +12,7 @@ router = APIRouter()
 
 
 def _extract(data: dict) -> tuple[str | None, str | None]:
-    """Trả về (task_id, video_url)."""
+    """Trả về (task_id, video_url) — hỗ trợ nhiều format response của KIE.AI."""
     inner = data.get("data") or {}
 
     task_id = (
@@ -20,26 +20,36 @@ def _extract(data: dict) -> tuple[str | None, str | None]:
         or inner.get("taskId")
     )
 
-    # Video URL — thử nhiều field khác nhau
-    video_url = (
-        data.get("outputUrl")
-        or inner.get("outputUrl")
-        or (data.get("output") or {}).get("url")
-    )
+    # ── Video URL — thử lần lượt theo độ ưu tiên ─────────────────────────────
 
-    # resultJson (JSON string lồng bên trong)
-    if not video_url:
-        rj_str = inner.get("resultJson") or data.get("resultJson")
-        if rj_str:
-            try:
-                rj = json.loads(rj_str)
-                urls = rj.get("resultUrls") or rj.get("videoUrls") or []
-                if urls:
-                    video_url = urls[0]
-            except (json.JSONDecodeError, TypeError):
-                pass
+    # 1. data.info.resultUrls[0] — Veo format
+    info = inner.get("info") or {}
+    result_urls = info.get("resultUrls") or info.get("result_urls") or []
+    if result_urls:
+        return task_id, result_urls[0]
 
-    return task_id, video_url
+    # 2. outputUrl trực tiếp
+    video_url = data.get("outputUrl") or inner.get("outputUrl")
+    if video_url:
+        return task_id, video_url
+
+    # 3. output.url
+    video_url = (data.get("output") or {}).get("url")
+    if video_url:
+        return task_id, video_url
+
+    # 4. resultJson (JSON string lồng bên trong) — Grok format cũ
+    rj_str = inner.get("resultJson") or data.get("resultJson")
+    if rj_str:
+        try:
+            rj = json.loads(rj_str)
+            urls = rj.get("resultUrls") or rj.get("videoUrls") or []
+            if urls:
+                return task_id, urls[0]
+        except (json.JSONDecodeError, TypeError):
+            pass
+
+    return task_id, None
 
 
 @router.post("/callback")
@@ -58,15 +68,17 @@ async def callback_handler(request: Request):
     is_error = bool(code) and str(code) not in ("200", "0", 200, 0)
 
     if not task_id:
-        logger.warning("Callback missing taskId")
+        logger.warning("Callback missing taskId: %s", str(data)[:200])
         return {"status": "ok"}
 
     if is_error:
         msg = data.get("msg") or "unknown error from KIE.AI"
+        logger.warning("Callback error task=%s: %s", task_id, msg)
         await job_store.reject(task_id, msg)
     elif video_url:
+        logger.info("Callback OK task=%s url=%s", task_id, video_url[:80])
         await job_store.resolve(task_id, video_url)
     else:
-        logger.warning("Callback has taskId but no video_url: %s", data)
+        logger.warning("Callback task=%s but no video_url found. data=%s", task_id, str(data)[:300])
 
     return {"status": "ok"}

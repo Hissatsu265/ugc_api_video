@@ -1,486 +1,79 @@
 
 ================================================================================
-[2026-04-02 02:39:02 UTC]  JOB CREATED  f4ee87d0-ba5b-412b-a919-f3a2e4752724
+[2026-04-02 11:45:40 UTC]  JOB CREATED  4e62e1dd-d055-4eea-8ab9-5b5e4e2d8370
 ================================================================================
   ratio      : 9:16
-  resolution : 720p
+  resolution : 480p
   model      : grok
-  scenes     : 3
-  total dur  : 13s
+  scenes     : 2
+  total dur  : 8s
   est. time  : 300s
 
-  EXECUTION PLAN  (3 requests)
+  EXECUTION PLAN  (1 requests)
 --------------------------------------------------------------------------------
-  [req_001] GENERATE  model=grok  dur=6s  res=720p
+  [req_001] GENERATE  model=grok  dur=8s  res=480p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-5s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 27 credits / $0.1333
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+
+[2026-04-02 11:45:47 UTC]  SUBMIT  job=4e62e1dd-d055-4eea-8ab9-5b5e4e2d8370  req=req_001  attempt=0
+  api     : KIE /api/v1/jobs/createTask (grok)
+  payload : {"model": "grok-imagine", "prompt": "Scene 1 (0-5s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"], "duration": 8}
+[2026-04-02 11:46:47 UTC]  DONE    job=4e62e1dd-d055-4eea-8ab9-5b5e4e2d8370  req=req_001
+  task_id   : fc9e401108fa5607dc22df94431e141c
+  video_url : https://tempfile.aiquickdraw.com/r/users/a96d75a9-542a-4fee-a0fd-94f613e93945/generated/3def65ee-cb4c-4b9a-b6cd-0327700a79ba/generated_video.mp4
+[2026-04-02 11:47:01 UTC]  JOB DONE  4e62e1dd-d055-4eea-8ab9-5b5e4e2d8370
+  total videos : 1
+  [1] https://cms.anymateme.shop/assets/33dbf610-a012-4ded-b759-7ead1ebb0700
+================================================================================
+
+================================================================================
+[2026-04-02 11:50:32 UTC]  JOB CREATED  e2672be4-7505-436f-b5fd-87902c40bc79
+================================================================================
+  ratio      : 9:16
+  resolution : 480p
+  model      : grok
+  scenes     : 2
+  total dur  : 8s
+  est. time  : 300s
+
+  EXECUTION PLAN  (2 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE  model=grok  dur=6s  res=480p
     scenes  : ['sc_001']
     images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
     prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
     price   : 20 credits / $0.1000
     note    : Tổng 5s → slot 6s (grok)
 
-  [req_002] GENERATE  model=grok  dur=6s  res=720p
+  [req_002] GENERATE  model=grok  dur=6s  res=480p
     scenes  : ['sc_002']
     images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
     prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
     price   : 20 credits / $0.1000
     note    : Tổng 3s → slot 6s (grok)
 
-  [req_003] LIPSYNC  model=grok  dur=6s  res=720p
-    scenes  : ['sc_003']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head mo
-    price   : 0 credits / $0.2000
-    note    : Lipsync riêng | 5s × $0.04 = $0.200
-
-[2026-04-02 02:39:03 UTC]  SUBMIT  job=f4ee87d0-ba5b-412b-a919-f3a2e4752724  req=req_003  attempt=0
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 02:39:16 UTC]  SUBMIT  job=f4ee87d0-ba5b-412b-a919-f3a2e4752724  req=req_003  attempt=1
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 02:39:16 UTC]  FAILED  job=f4ee87d0-ba5b-412b-a919-f3a2e4752724  req=req_001
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 02:39:17 UTC]  FAILED  job=f4ee87d0-ba5b-412b-a919-f3a2e4752724  req=req_002
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 02:39:19 UTC]  FAILED  job=f4ee87d0-ba5b-412b-a919-f3a2e4752724  req=req_003
-  task_id   : None
-  error     : No request_id from lipsync: {'code': 403, 'error': {'code': 'insufficient_balance', 'message': 'Insufficient balance', 'type': 'permission_error'}}
-[2026-04-02 02:39:20 UTC]  JOB DONE  f4ee87d0-ba5b-412b-a919-f3a2e4752724
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 02:45:08 UTC]  JOB CREATED  953b4821-6211-4bb6-8c93-7399f2e7f2f9
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : grok
-  scenes     : 3
-  total dur  : 15s
-  est. time  : 300s
-
-  EXECUTION PLAN  (3 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_002] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_002']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_003] LIPSYNC  model=grok  dur=6s  res=720p
-    scenes  : ['sc_003']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head mo
-    price   : 0 credits / $0.2000
-    note    : Lipsync riêng | 5s × $0.04 = $0.200
-
-[2026-04-02 02:45:11 UTC]  SUBMIT  job=953b4821-6211-4bb6-8c93-7399f2e7f2f9  req=req_003  attempt=0
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 02:45:14 UTC]  SUBMIT  job=953b4821-6211-4bb6-8c93-7399f2e7f2f9  req=req_001  attempt=0
+[2026-04-02 11:50:35 UTC]  SUBMIT  job=e2672be4-7505-436f-b5fd-87902c40bc79  req=req_001  attempt=0
   api     : KIE /api/v1/jobs/createTask (grok)
   payload : {"model": "grok-imagine", "prompt": "Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed faci", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"], "duration": 6}
-[2026-04-02 02:45:17 UTC]  SUBMIT  job=953b4821-6211-4bb6-8c93-7399f2e7f2f9  req=req_002  attempt=0
+[2026-04-02 11:50:36 UTC]  SUBMIT  job=e2672be4-7505-436f-b5fd-87902c40bc79  req=req_002  attempt=0
   api     : KIE /api/v1/jobs/createTask (grok)
   payload : {"model": "grok-imagine", "prompt": "Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied", "images": ["https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd"], "duration": 6}
-[2026-04-02 02:46:35 UTC]  DONE    job=953b4821-6211-4bb6-8c93-7399f2e7f2f9  req=req_003
-  task_id   : 2039534597655252992
-  video_url : https://static.apifree.ai/files/video/1775097985829303439_0.mp4
-[2026-04-02 02:46:48 UTC]  DONE    job=953b4821-6211-4bb6-8c93-7399f2e7f2f9  req=req_002
-  task_id   : 40089c026db94b6e81fda6a05a2137ea
-  video_url : https://tempfile.aiquickdraw.com/r/users/8498367a-7103-4119-a397-cb726ba05c5a/generated/38838d52-8dfc-435f-88ce-2a885d109c6d/generated_video.mp4
-[2026-04-02 02:47:15 UTC]  DONE    job=953b4821-6211-4bb6-8c93-7399f2e7f2f9  req=req_001
-  task_id   : 61c28f32f203763e88ccb8676c49086a
-  video_url : https://tempfile.aiquickdraw.com/r/users/fe744861-1380-484c-bb3e-2af971033f24/generated/6617567d-59a5-4d5e-bd2e-e497b8984474/generated_video.mp4
-[2026-04-02 02:47:16 UTC]  JOB DONE  953b4821-6211-4bb6-8c93-7399f2e7f2f9
-  total videos : 3
-  [1] https://tempfile.aiquickdraw.com/r/users/fe744861-1380-484c-bb3e-2af971033f24/generated/6617567d-59a5-4d5e-bd2e-e497b8984474/generated_video.mp4
-  [2] https://tempfile.aiquickdraw.com/r/users/8498367a-7103-4119-a397-cb726ba05c5a/generated/38838d52-8dfc-435f-88ce-2a885d109c6d/generated_video.mp4
-  [3] https://static.apifree.ai/files/video/1775097985829303439_0.mp4
+[2026-04-02 11:51:06 UTC]  DONE    job=e2672be4-7505-436f-b5fd-87902c40bc79  req=req_002
+  task_id   : b69fab1dd4b62bce96280f0572e5ea1f
+  video_url : https://tempfile.aiquickdraw.com/r/users/7f5f7761-ad9e-4566-804a-c6b28d021343/generated/f568234c-927b-49fa-a602-567a33dd1e2d/generated_video.mp4
+[2026-04-02 11:51:11 UTC]  DONE    job=e2672be4-7505-436f-b5fd-87902c40bc79  req=req_001
+  task_id   : 9ff13935e808931fbdca98cab179d262
+  video_url : https://tempfile.aiquickdraw.com/r/users/3e67a3ec-e265-4ace-9725-ddde893e9362/generated/743db63f-a2bd-4797-b3db-db7961c8a728/generated_video.mp4
+[2026-04-02 11:51:32 UTC]  JOB DONE  e2672be4-7505-436f-b5fd-87902c40bc79
+  total videos : 1
+  [1] https://cms.anymateme.shop/assets/eabe93f2-afbc-4550-baaa-7bb189cfe453
 ================================================================================
 
 ================================================================================
-[2026-04-02 02:55:20 UTC]  JOB CREATED  29a46f63-4282-45d7-944c-56100d96d5d6
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : grok
-  scenes     : 3
-  total dur  : 15s
-  est. time  : 300s
-
-  EXECUTION PLAN  (3 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_002] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_002']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_003] LIPSYNC  model=grok  dur=6s  res=720p
-    scenes  : ['sc_003']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head mo
-    price   : 0 credits / $0.2000
-    note    : Lipsync riêng | 5s × $0.04 = $0.200
-
-[2026-04-02 02:55:23 UTC]  SUBMIT  job=29a46f63-4282-45d7-944c-56100d96d5d6  req=req_003  attempt=0
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 02:55:36 UTC]  SUBMIT  job=29a46f63-4282-45d7-944c-56100d96d5d6  req=req_003  attempt=1
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 02:55:37 UTC]  FAILED  job=29a46f63-4282-45d7-944c-56100d96d5d6  req=req_002
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 02:55:38 UTC]  FAILED  job=29a46f63-4282-45d7-944c-56100d96d5d6  req=req_001
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 02:55:40 UTC]  FAILED  job=29a46f63-4282-45d7-944c-56100d96d5d6  req=req_003
-  task_id   : None
-  error     : No request_id from lipsync: {'code': 403, 'error': {'code': 'insufficient_balance', 'message': 'Insufficient balance', 'type': 'permission_error'}}
-[2026-04-02 02:55:40 UTC]  JOB DONE  29a46f63-4282-45d7-944c-56100d96d5d6
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 03:08:14 UTC]  JOB CREATED  3ff6d44a-fb1a-4cdc-9851-d5e805d7b65f
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : grok
-  scenes     : 3
-  total dur  : 15s
-  est. time  : 300s
-
-  EXECUTION PLAN  (3 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_002] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_002']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_003] LIPSYNC  model=grok  dur=6s  res=720p
-    scenes  : ['sc_003']
-    images  : ['https://cms.anymateme.shop/assets/7bb81607-0bcf-4069-94ed-78f8f64c939b']
-    prompt  : UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head mo
-    price   : 0 credits / $0.2000
-    note    : Lipsync riêng | 5s × $0.04 = $0.200
-
-[2026-04-02 03:08:17 UTC]  SUBMIT  job=3ff6d44a-fb1a-4cdc-9851-d5e805d7b65f  req=req_003  attempt=0
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/7bb81607-0bcf-4069-94ed-78f8f64c939b", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 03:08:31 UTC]  SUBMIT  job=3ff6d44a-fb1a-4cdc-9851-d5e805d7b65f  req=req_003  attempt=1
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/7bb81607-0bcf-4069-94ed-78f8f64c939b", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 03:08:31 UTC]  FAILED  job=3ff6d44a-fb1a-4cdc-9851-d5e805d7b65f  req=req_001
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 03:08:32 UTC]  FAILED  job=3ff6d44a-fb1a-4cdc-9851-d5e805d7b65f  req=req_002
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 03:08:34 UTC]  FAILED  job=3ff6d44a-fb1a-4cdc-9851-d5e805d7b65f  req=req_003
-  task_id   : None
-  error     : No request_id from lipsync: {'code': 403, 'error': {'code': 'insufficient_balance', 'message': 'Insufficient balance', 'type': 'permission_error'}}
-[2026-04-02 03:08:35 UTC]  JOB DONE  3ff6d44a-fb1a-4cdc-9851-d5e805d7b65f
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 07:51:03 UTC]  JOB CREATED  823913b2-2c2f-4acd-bae8-1566d4417636
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : grok
-  scenes     : 3
-  total dur  : 15s
-  est. time  : 300s
-
-  EXECUTION PLAN  (3 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_002] GENERATE  model=grok  dur=6s  res=720p
-    scenes  : ['sc_002']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
-    price   : 20 credits / $0.1000
-    note    : Tổng 5s → slot 6s (grok)
-
-  [req_003] LIPSYNC  model=grok  dur=6s  res=720p
-    scenes  : ['sc_003']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head mo
-    price   : 0 credits / $0.2000
-    note    : Lipsync riêng | 5s × $0.04 = $0.200
-
-[2026-04-02 07:51:07 UTC]  SUBMIT  job=823913b2-2c2f-4acd-bae8-1566d4417636  req=req_003  attempt=0
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 07:51:20 UTC]  FAILED  job=823913b2-2c2f-4acd-bae8-1566d4417636  req=req_002
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 07:51:21 UTC]  FAILED  job=823913b2-2c2f-4acd-bae8-1566d4417636  req=req_001
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 07:51:23 UTC]  SUBMIT  job=823913b2-2c2f-4acd-bae8-1566d4417636  req=req_003  attempt=1
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 07:51:28 UTC]  FAILED  job=823913b2-2c2f-4acd-bae8-1566d4417636  req=req_003
-  task_id   : None
-  error     : No request_id from lipsync: {'code': 403, 'error': {'code': 'insufficient_balance', 'message': 'Insufficient balance', 'type': 'permission_error'}}
-[2026-04-02 07:51:29 UTC]  JOB DONE  823913b2-2c2f-4acd-bae8-1566d4417636
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 07:55:48 UTC]  JOB CREATED  ca1ab04a-51ab-4d44-957d-43652b27c853
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : veo
-  scenes     : 3
-  total dur  : 15s
-  est. time  : 300s
-
-  EXECUTION PLAN  (3 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-  [req_002] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_002']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-  [req_003] LIPSYNC  model=veo  dur=8s  res=720p
-    scenes  : ['sc_003']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head mo
-    price   : 0 credits / $0.2000
-    note    : Lipsync riêng | 5s × $0.04 = $0.200
-
-[2026-04-02 07:55:49 UTC]  SUBMIT  job=ca1ab04a-51ab-4d44-957d-43652b27c853  req=req_003  attempt=0
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 07:56:02 UTC]  SUBMIT  job=ca1ab04a-51ab-4d44-957d-43652b27c853  req=req_003  attempt=1
-  api     : APIFREE /v1/video/submit
-  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot, creator holding product near face, natural speaking expression, direct eye contact, slight head movement, authentic review style, soft natural lighting, handheld smartphone aesth"}
-[2026-04-02 07:56:02 UTC]  FAILED  job=ca1ab04a-51ab-4d44-957d-43652b27c853  req=req_002
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 07:56:03 UTC]  FAILED  job=ca1ab04a-51ab-4d44-957d-43652b27c853  req=req_001
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 07:56:05 UTC]  FAILED  job=ca1ab04a-51ab-4d44-957d-43652b27c853  req=req_003
-  task_id   : None
-  error     : No request_id from lipsync: {'code': 403, 'error': {'code': 'insufficient_balance', 'message': 'Insufficient balance', 'type': 'permission_error'}}
-[2026-04-02 07:56:06 UTC]  JOB DONE  ca1ab04a-51ab-4d44-957d-43652b27c853
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 07:59:36 UTC]  JOB CREATED  1ab066bc-b6a8-4ccc-86de-0259cb723042
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : veo
-  scenes     : 2
-  total dur  : 10s
-  est. time  : 300s
-
-  EXECUTION PLAN  (2 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-  [req_002] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_002']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-[2026-04-02 07:59:50 UTC]  FAILED  job=1ab066bc-b6a8-4ccc-86de-0259cb723042  req=req_002
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 07:59:51 UTC]  FAILED  job=1ab066bc-b6a8-4ccc-86de-0259cb723042  req=req_001
-  task_id   : None
-  error     : No taskId in response: {'code': 401, 'msg': 'Unauthorized – Authentication failed. Please check that your Authorization and Content-Type headers are correctly set.'}
-[2026-04-02 07:59:51 UTC]  JOB DONE  1ab066bc-b6a8-4ccc-86de-0259cb723042
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 08:06:49 UTC]  JOB CREATED  fc80aebd-7aab-4b8a-812e-4df0cf739116
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : veo
-  scenes     : 2
-  total dur  : 10s
-  est. time  : 300s
-
-  EXECUTION PLAN  (2 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-  [req_002] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_002']
-    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
-    prompt  : Professional UGC transition, creator holding a premium glass skincare jar with a happy and satisfied smile, slow cinemat
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-[2026-04-02 08:07:06 UTC]  FAILED  job=fc80aebd-7aab-4b8a-812e-4df0cf739116  req=req_002
-  task_id   : None
-  error     : No taskId in response: {'code': 402, 'msg': 'Credits insufficient : Your current balance isn’t enough to run this request. Please top up to continue.', 'data': None}
-[2026-04-02 08:07:07 UTC]  FAILED  job=fc80aebd-7aab-4b8a-812e-4df0cf739116  req=req_001
-  task_id   : None
-  error     : No taskId in response: {'code': 402, 'msg': 'Credits insufficient : Your current balance isn’t enough to run this request. Please top up to continue.', 'data': None}
-[2026-04-02 08:07:07 UTC]  JOB DONE  fc80aebd-7aab-4b8a-812e-4df0cf739116
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 08:13:33 UTC]  JOB CREATED  a45cb4d2-a082-4037-b7cb-d425a429271d
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : veo
-  scenes     : 1
-  total dur  : 5s
-  est. time  : 300s
-
-  EXECUTION PLAN  (1 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-[2026-04-02 08:13:38 UTC]  SUBMIT  job=a45cb4d2-a082-4037-b7cb-d425a429271d  req=req_001  attempt=0
-  api     : KIE /api/v1/veo/generate
-  payload : {"model": "veo3_fast", "prompt": "Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed faci", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
-[2026-04-02 08:23:50 UTC]  SUBMIT  job=a45cb4d2-a082-4037-b7cb-d425a429271d  req=req_001  attempt=1
-  api     : KIE /api/v1/veo/generate
-  payload : {"model": "veo3_fast", "prompt": "Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed faci", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
-
-================================================================================
-[2026-04-02 08:26:48 UTC]  JOB CREATED  59222f5e-7524-48dc-af17-01def8003e75
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : veo
-  scenes     : 1
-  total dur  : 5s
-  est. time  : 300s
-
-  EXECUTION PLAN  (1 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-[2026-04-02 08:26:53 UTC]  SUBMIT  job=59222f5e-7524-48dc-af17-01def8003e75  req=req_001  attempt=0
-  api     : KIE /api/v1/veo/generate
-  payload : {"model": "veo3_lite", "prompt": "Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed faci", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
-[2026-04-02 08:29:02 UTC]  SUBMIT  job=59222f5e-7524-48dc-af17-01def8003e75  req=req_001  attempt=1
-  api     : KIE /api/v1/veo/generate
-  payload : {"model": "veo3_lite", "prompt": "Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed faci", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
-[2026-04-02 08:29:02 UTC]  FAILED  job=59222f5e-7524-48dc-af17-01def8003e75  req=req_001
-  task_id   : 37f84e16cccd45bff04a21a347e5bbf9
-  error     : callback returned failed
-[2026-04-02 08:29:02 UTC]  JOB DONE  59222f5e-7524-48dc-af17-01def8003e75
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 08:43:47 UTC]  JOB CREATED  faae9c39-281f-4175-bf31-e4b5f7e1a5a8
-================================================================================
-  ratio      : 9:16
-  resolution : 720p
-  model      : veo
-  scenes     : 1
-  total dur  : 5s
-  est. time  : 300s
-
-  EXECUTION PLAN  (1 requests)
---------------------------------------------------------------------------------
-  [req_001] GENERATE  model=veo  dur=8s  res=720p
-    scenes  : ['sc_001']
-    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
-    prompt  : Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial expression, shaki
-    price   : 0 credits / $0.3000
-    note    : Tổng 5s → slot 8s (veo)
-
-[2026-04-02 08:43:49 UTC]  SUBMIT  job=faae9c39-281f-4175-bf31-e4b5f7e1a5a8  req=req_001  attempt=0
-  api     : KIE /api/v1/veo/generate
-  payload : {"model": "veo3_lite", "prompt": "Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed faci", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
-[2026-04-02 08:46:19 UTC]  SUBMIT  job=faae9c39-281f-4175-bf31-e4b5f7e1a5a8  req=req_001  attempt=1
-  api     : KIE /api/v1/veo/generate
-  payload : {"model": "veo3_lite", "prompt": "Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed faci", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
-[2026-04-02 08:46:20 UTC]  FAILED  job=faae9c39-281f-4175-bf31-e4b5f7e1a5a8  req=req_001
-  task_id   : ea8a0890e68a1bb53980c7460e8ed7c8
-  error     : callback returned failed
-[2026-04-02 08:46:20 UTC]  JOB DONE  faae9c39-281f-4175-bf31-e4b5f7e1a5a8
-  total videos : 0
-================================================================================
-
-================================================================================
-[2026-04-02 09:15:57 UTC]  JOB CREATED  200bbb7b-b987-47e2-b64d-7988279e933a
+[2026-04-02 12:10:30 UTC]  JOB CREATED  d28deaa2-7547-460f-99db-dabb8210c98d
 ================================================================================
   ratio      : 9:16
   resolution : 480p
@@ -498,13 +91,306 @@
     price   : 20 credits / $0.1000
     note    : Gộp 2 scene: ['sc_001', 'sc_002']
 
-[2026-04-02 09:16:03 UTC]  SUBMIT  job=200bbb7b-b987-47e2-b64d-7988279e933a  req=req_001  attempt=0
+[2026-04-02 12:10:34 UTC]  SUBMIT  job=d28deaa2-7547-460f-99db-dabb8210c98d  req=req_001  attempt=0
   api     : KIE /api/v1/jobs/createTask (grok)
   payload : {"model": "grok-imagine", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"], "duration": 6}
-[2026-04-02 09:16:34 UTC]  DONE    job=200bbb7b-b987-47e2-b64d-7988279e933a  req=req_001
-  task_id   : 111e81f0ed3e61056ffc1dc7c3c3cfad
-  video_url : https://tempfile.aiquickdraw.com/r/users/b2206a35-d4af-4d22-b805-bf6ff55319f6/generated/a26d23e9-1a50-4473-abd7-7fab93f9cac5/generated_video.mp4
-[2026-04-02 09:16:34 UTC]  JOB DONE  200bbb7b-b987-47e2-b64d-7988279e933a
+[2026-04-02 12:11:19 UTC]  DONE    job=d28deaa2-7547-460f-99db-dabb8210c98d  req=req_001
+  task_id   : c8579c97f159c012a102214ed9b1bd26
+  video_url : https://tempfile.aiquickdraw.com/r/users/e7c06e98-4fe6-403b-a363-cec4b20f3a4b/generated/637e373c-5e52-4f6c-ab6b-ef246cca0479/generated_video.mp4
+[2026-04-02 12:11:39 UTC]  JOB DONE  d28deaa2-7547-460f-99db-dabb8210c98d
   total videos : 1
-  [1] https://tempfile.aiquickdraw.com/r/users/b2206a35-d4af-4d22-b805-bf6ff55319f6/generated/a26d23e9-1a50-4473-abd7-7fab93f9cac5/generated_video.mp4
+  [1] https://cms.anymateme.shop/assets/e2d8d63b-1b76-41e7-8f64-5d6afc08d7dc
+================================================================================
+
+================================================================================
+[2026-04-02 12:30:49 UTC]  JOB CREATED  d543f462-a630-4aa4-9561-0accfd009755
+================================================================================
+  ratio      : 9:16
+  resolution : 720p
+  model      : veo
+  scenes     : 4
+  total dur  : 12s
+  est. time  : 300s
+
+  EXECUTION PLAN  (2 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE  model=veo  dur=8s  res=720p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+
+  [req_002] GENERATE  model=veo  dur=8s  res=720p
+    scenes  : ['sc_001', 'sc_002']
+    images  : []
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+
+[2026-04-02 12:30:52 UTC]  SUBMIT  job=d543f462-a630-4aa4-9561-0accfd009755  req=req_001  attempt=0
+  api     : KIE /api/v1/veo/generate
+  payload : {"model": "veo3_lite", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
+[2026-04-02 12:30:52 UTC]  SUBMIT  job=d543f462-a630-4aa4-9561-0accfd009755  req=req_002  attempt=0
+  api     : KIE /api/v1/veo/generate
+  payload : {"model": "veo3_lite", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "images": []}
+[2026-04-02 12:31:56 UTC]  DONE    job=d543f462-a630-4aa4-9561-0accfd009755  req=req_002
+  task_id   : e6388c06e7b2e974644944bbe5ac8b70
+  video_url : https://tempfile.aiquickdraw.com/v/e6388c06e7b2e974644944bbe5ac8b70_1775133113.mp4
+[2026-04-02 12:32:01 UTC]  DONE    job=d543f462-a630-4aa4-9561-0accfd009755  req=req_001
+  task_id   : b8e413558efa5e87c5d27a316d9b93be
+  video_url : https://tempfile.aiquickdraw.com/v/b8e413558efa5e87c5d27a316d9b93be_1775133119.mp4
+[2026-04-02 12:32:31 UTC]  JOB DONE  d543f462-a630-4aa4-9561-0accfd009755
+  total videos : 1
+  [1] https://cms.anymateme.shop/assets/736d2969-5d31-4110-a7a1-20ae844e3110
+================================================================================
+
+================================================================================
+[2026-04-02 12:35:04 UTC]  JOB CREATED  b7a44cde-82af-44c9-a812-0bc3cd498225
+================================================================================
+  ratio      : 9:16
+  resolution : 1080p
+  model      : veo
+  scenes     : 4
+  total dur  : 12s
+  est. time  : 300s
+
+  EXECUTION PLAN  (2 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE+UPSCALE  model=veo  dur=8s  res=1080p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+    note    : Generate 720p → upscale 1080p
+
+  [req_002] GENERATE+UPSCALE  model=veo  dur=8s  res=1080p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+    note    : Generate 720p → upscale 1080p
+
+[2026-04-02 12:35:07 UTC]  SUBMIT  job=b7a44cde-82af-44c9-a812-0bc3cd498225  req=req_002_gen  attempt=0
+  api     : KIE /api/v1/veo/generate (720p)
+  payload : {"model": "veo3_lite", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "ratio": "9:16", "resolution": "720p"}
+[2026-04-02 12:35:07 UTC]  SUBMIT  job=b7a44cde-82af-44c9-a812-0bc3cd498225  req=req_001_gen  attempt=0
+  api     : KIE /api/v1/veo/generate (720p)
+  payload : {"model": "veo3_lite", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "ratio": "9:16", "resolution": "720p"}
+[2026-04-02 12:39:25 UTC]  JOB DONE  b7a44cde-82af-44c9-a812-0bc3cd498225
+  total videos : 0
+================================================================================
+
+================================================================================
+[2026-04-02 12:40:24 UTC]  JOB CREATED  735e1f8b-61ae-4ea6-851b-1bb4b1428476
+================================================================================
+  ratio      : 9:16
+  resolution : 720p
+  model      : veo
+  scenes     : 2
+  total dur  : 6s
+  est. time  : 300s
+
+  EXECUTION PLAN  (1 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE  model=veo  dur=8s  res=720p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+
+[2026-04-02 12:40:26 UTC]  SUBMIT  job=735e1f8b-61ae-4ea6-851b-1bb4b1428476  req=req_001  attempt=0
+  api     : KIE /api/v1/veo/generate
+  payload : {"model": "veo3_lite", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"]}
+[2026-04-02 12:41:53 UTC]  DONE    job=735e1f8b-61ae-4ea6-851b-1bb4b1428476  req=req_001
+  task_id   : 04147e944381bc5f3978177e55e2243e
+  video_url : https://tempfile.aiquickdraw.com/v/04147e944381bc5f3978177e55e2243e_1775133711.mp4
+[2026-04-02 12:42:09 UTC]  JOB DONE  735e1f8b-61ae-4ea6-851b-1bb4b1428476
+  total videos : 1
+  [1] https://cms.anymateme.shop/assets/163e8088-4e05-4074-8e4b-faefd885299d
+================================================================================
+
+================================================================================
+[2026-04-02 12:46:48 UTC]  JOB CREATED  c5e5e135-c878-4ca5-b57b-cf4280321e01
+================================================================================
+  ratio      : 9:16
+  resolution : 1080p
+  model      : veo
+  scenes     : 2
+  total dur  : 6s
+  est. time  : 300s
+
+  EXECUTION PLAN  (1 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE+UPSCALE  model=veo  dur=8s  res=1080p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+    note    : Generate 720p → upscale 1080p
+
+[2026-04-02 12:46:50 UTC]  SUBMIT  job=c5e5e135-c878-4ca5-b57b-cf4280321e01  req=req_001_gen  attempt=0
+  api     : KIE /api/v1/veo/generate (720p)
+  payload : {"model": "veo3_lite", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "ratio": "9:16", "resolution": "720p"}
+[2026-04-02 12:48:06 UTC]  JOB DONE  c5e5e135-c878-4ca5-b57b-cf4280321e01
+  total videos : 0
+================================================================================
+
+================================================================================
+[2026-04-02 12:56:01 UTC]  JOB CREATED  e38b4e93-60a8-4b9f-afc8-eae8a3be338f
+================================================================================
+  ratio      : 9:16
+  resolution : 1080p
+  model      : veo
+  scenes     : 2
+  total dur  : 6s
+  est. time  : 300s
+
+  EXECUTION PLAN  (1 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE+UPSCALE  model=veo  dur=8s  res=1080p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+    note    : Generate 720p → upscale 1080p
+
+[2026-04-02 12:56:06 UTC]  SUBMIT  job=e38b4e93-60a8-4b9f-afc8-eae8a3be338f  req=req_001_gen  attempt=0
+  api     : KIE /api/v1/veo/generate (720p)
+  payload : {"model": "veo3_lite", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "ratio": "9:16", "resolution": "720p"}
+[2026-04-02 12:57:40 UTC]  JOB DONE  e38b4e93-60a8-4b9f-afc8-eae8a3be338f
+  total videos : 0
+================================================================================
+
+================================================================================
+[2026-04-02 12:59:26 UTC]  JOB CREATED  08cceb1b-1669-4355-af42-f2f2dbe2c65e
+================================================================================
+  ratio      : 9:16
+  resolution : 1080p
+  model      : veo
+  scenes     : 2
+  total dur  : 6s
+  est. time  : 300s
+
+  EXECUTION PLAN  (1 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE+UPSCALE  model=veo  dur=8s  res=1080p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+    note    : Generate 720p → upscale 1080p
+
+[2026-04-02 12:59:29 UTC]  SUBMIT  job=08cceb1b-1669-4355-af42-f2f2dbe2c65e  req=req_001_gen  attempt=0
+  api     : KIE /api/v1/veo/generate (720p)
+  payload : {"model": "veo3_fast", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "ratio": "9:16", "resolution": "720p"}
+[2026-04-02 13:01:32 UTC]  JOB DONE  08cceb1b-1669-4355-af42-f2f2dbe2c65e
+  total videos : 0
+================================================================================
+
+================================================================================
+[2026-04-02 13:09:01 UTC]  JOB CREATED  e9a927a4-c9f6-4fd7-b708-e91fe7ddcb11
+================================================================================
+  ratio      : 9:16
+  resolution : 1080p
+  model      : veo
+  scenes     : 2
+  total dur  : 6s
+  est. time  : 300s
+
+  EXECUTION PLAN  (1 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE+UPSCALE  model=veo  dur=8s  res=1080p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+    note    : Generate 720p → upscale 1080p
+
+[2026-04-02 13:09:18 UTC]  JOB DONE  e9a927a4-c9f6-4fd7-b708-e91fe7ddcb11
+  total videos : 0
+================================================================================
+
+================================================================================
+[2026-04-02 13:14:10 UTC]  JOB CREATED  6747a83e-5e45-4765-abcc-1b0cd9d8b2dc
+================================================================================
+  ratio      : 9:16
+  resolution : 1080p
+  model      : veo
+  scenes     : 2
+  total dur  : 6s
+  est. time  : 300s
+
+  EXECUTION PLAN  (1 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE+UPSCALE  model=veo  dur=8s  res=1080p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 0 credits / $0.3000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+    note    : Tổng 6s → slot 8s (veo)
+    note    : Generate 720p → upscale 1080p
+
+[2026-04-02 13:14:25 UTC]  JOB DONE  6747a83e-5e45-4765-abcc-1b0cd9d8b2dc
+  total videos : 0
+================================================================================
+
+================================================================================
+[2026-04-02 13:19:51 UTC]  JOB CREATED  a0bac3bd-1397-4174-a4be-1e5f58073d23
+================================================================================
+  ratio      : 9:16
+  resolution : 480p
+  model      : grok
+  scenes     : 3
+  total dur  : 11s
+  est. time  : 300s
+
+  EXECUTION PLAN  (2 requests)
+--------------------------------------------------------------------------------
+  [req_001] GENERATE  model=grok  dur=6s  res=480p
+    scenes  : ['sc_001', 'sc_002']
+    images  : ['https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f']
+    prompt  : Scene 1 (0-3s) | Professional UGC intro, female creator holding an generic skincare bottle, showing disappointed facial ex
+    price   : 20 credits / $0.1000
+    note    : Gộp 2 scene: ['sc_001', 'sc_002']
+
+  [req_002] LIPSYNC  model=grok  dur=6s  res=480p
+    scenes  : ['sc_003']
+    images  : ['https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd']
+    prompt  : UGC testimonial shot...
+    price   : 0 credits / $0.2000
+    note    : Lipsync riêng | 5s × $0.04 = $0.200
+
+[2026-04-02 13:19:55 UTC]  SUBMIT  job=a0bac3bd-1397-4174-a4be-1e5f58073d23  req=req_002  attempt=0
+  api     : APIFREE /v1/video/submit
+  payload : {"model": "skywork-ai/skyreels-v3/standard/single-avatar", "first_frame_image": "https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd", "audios": ["https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"], "prompt": "UGC testimonial shot..."}
+[2026-04-02 13:19:58 UTC]  SUBMIT  job=a0bac3bd-1397-4174-a4be-1e5f58073d23  req=req_001  attempt=0
+  api     : KIE /api/v1/jobs/createTask (grok)
+  payload : {"model": "grok-imagine", "prompt": "Scene 1 (0-3s)\nProfessional UGC intro, female creator holding an generic skincare bottle, showing di", "images": ["https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f"], "duration": 6}
+[2026-04-02 13:21:08 UTC]  DONE    job=a0bac3bd-1397-4174-a4be-1e5f58073d23  req=req_001
+  task_id   : b0496576e1e75449ea226699433c73d1
+  video_url : https://tempfile.aiquickdraw.com/r/users/336b31ea-b5fc-4f77-befe-0719f6f316b0/generated/d6488270-3dac-4ca6-b2f7-ba5dfad0d830/generated_video.mp4
+[2026-04-02 13:21:28 UTC]  DONE    job=a0bac3bd-1397-4174-a4be-1e5f58073d23  req=req_002
+  task_id   : 2039694334283771904
+  video_url : https://static.apifree.ai/files/video/1775136072720612934_0.mp4
+[2026-04-02 13:21:42 UTC]  JOB DONE  a0bac3bd-1397-4174-a4be-1e5f58073d23
+  total videos : 1
+  [1] https://cms.anymateme.shop/assets/ace0399c-f38e-433e-b643-dba360917609
 ================================================================================
