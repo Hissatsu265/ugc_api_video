@@ -123,8 +123,8 @@ Submit a video generation job. Returns `job_id` immediately without waiting for 
 |-------|------|----------|-------------|
 | `ratio` | string | | Aspect ratio: `1:1` / `9:16` / `16:9` / `3:4` / `4:3`. Default `9:16` |
 | `resolution` | string | | `480p` / `720p` / `1080p` / `4k`. Default `720p` |
-| `model` | string | | `grok` or `veo`. Auto-selected if omitted (480p/720p → Grok, 1080p/4k → Veo forced) |
-| `veo_model` | string | | `veo3_fast` or `veo3`. Only applies when `model = "veo"` |
+| `model` | string | | `grok` or `veo`. Auto-selected if omitted (480p/720p → Grok, 720p/1080p/4k → Veo forced) |
+| `veo_model` | string | | `veo3_fast`,`veo3_lite` or `veo3`. Only applies when `model = "veo"` |
 | `avatar_url` | string | | URL of the avatar image |
 | `product_url` | string | | URL of the product image |
 | `avatar_with_product_url` | string | | URL of avatar + product combined image |
