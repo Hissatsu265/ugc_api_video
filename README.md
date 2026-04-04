@@ -45,7 +45,7 @@ cp .env.example .env
 python main.py
 ```
 
-After startup you will see:
+After startup:
 
 ```
 🎬 Local    : http://localhost:8006
@@ -73,7 +73,7 @@ After startup you will see:
 | `APP_PORT` | | Server port, default `8006` |
 | `MAX_RETRIES` | | Retry count per failed request, default `2` |
 | `RETRY_DELAY_SECONDS` | | Delay between retries, default `5` |
-| `TASK_TIMEOUT_SECONDS` | | Max wait time for KIE.AI callback, default `600` |
+| `TASK_TIMEOUT_SECONDS` | | Max wait time for callback, default `600` |
 | `TASK_MAX_CONCURRENT` | | Max concurrent jobs, default `20` |
 | `SSE_KEEPALIVE_SECONDS` | | SSE ping interval, default `15` |
 | `LIPSYNC_POLL_INTERVAL_SECONDS` | | Lipsync status poll interval, default `10` |
@@ -85,7 +85,7 @@ After startup you will see:
 
 ### `POST /generate`
 
-Submit a video generation job. Returns `job_id` immediately without waiting for videos to finish.
+Submit a video generation job. Returns `job_id` immediately.
 
 **Request body:**
 
@@ -121,27 +121,27 @@ Submit a video generation job. Returns `job_id` immediately without waiting for 
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `ratio` | string | | Aspect ratio: `1:1` / `9:16` / `16:9` / `3:4` / `4:3`. Default `9:16` |
+| `ratio` | string | | `1:1` / `9:16` / `16:9` / `3:4` / `4:3`. Default `9:16` |
 | `resolution` | string | | `480p` / `720p` / `1080p` / `4k`. Default `720p` |
-| `model` | string | | `grok` or `veo`. Auto-selected if omitted (480p/720p → Grok, 720p/1080p/4k → Veo forced) |
-| `veo_model` | string | | `veo3_fast`,`veo3_lite` or `veo3`. Only applies when `model = "veo"` |
-| `avatar_url` | string | | URL of the avatar image |
-| `product_url` | string | | URL of the product image |
-| `avatar_with_product_url` | string | | URL of avatar + product combined image |
+| `model` | string | | `grok` or `veo`. Auto-selected if omitted (480p/720p → Grok, 1080p/4k → Veo forced) |
+| `veo_model` | string | | `veo3` (Quality) or `veo3_fast` (Fast). Only applies when `model = "veo"` |
+| `avatar_url` | string | | Avatar image URL |
+| `product_url` | string | | Product image URL |
+| `avatar_with_product_url` | string | | Avatar + product combined image URL |
 | `scenes[].scene_id` | string | ✓ | Unique scene identifier |
-| `scenes[].scene_type` | string | ✓ | Scene type: `intro` / `usage` / `lipsync` / `product_showcase` / etc. |
+| `scenes[].scene_type` | string | ✓ | `intro` / `usage` / `lipsync` / `product_showcase` / etc. |
 | `scenes[].duration` | float | ✓ | Scene duration in seconds |
 | `scenes[].image_input_type` | string | ✓ | `avatar` / `avatar_with_product` / `product` / `none` |
 | `scenes[].prompt` | string | ✓ | Scene prompt |
-| `scenes[].audio_url` | string | | Voiceover audio URL. Lipsync scenes use this for the APIFREE API; other scenes will have audio merged into the final clip after generation |
+| `scenes[].audio_url` | string | | Voiceover URL. For `lipsync` scenes: sent to APIFREE API. For all other scenes: merged into final video via ffmpeg after generation |
 
 **Response:**
 
 ```json
 {
   "job_id":            "be1654e0-8a7c-4b1c-b65e-e38782fd4ecd",
-  "total_requests":    3,
-  "estimated_seconds": 360,
+  "total_requests":    2,
+  "estimated_seconds": 300,
   "plan": [
     {
       "request_id":   "req_001",
@@ -162,38 +162,24 @@ Submit a video generation job. Returns `job_id` immediately without waiting for 
 
 ### `GET /generate/stream/{job_id}`
 
-SSE stream — connect after submitting a job to receive real-time updates.
+SSE stream — connect after submitting to receive real-time updates.
 
-> **Note:** Use `fetch` + `ReadableStream` instead of `EventSource` because `EventSource` does not support custom headers needed to bypass ngrok browser warning.
-
-**SSE Events:**
-
-| Event | Data | Description |
-|-------|------|-------------|
-| `ping` | `{"elapsed": 15}` | Keepalive, sent every `SSE_KEEPALIVE_SECONDS` |
-| `progress` | `{"job_id", "progress": 0-100, "status", "requests": [...]}` | Progress update whenever a request status changes |
-| `video` | `{"request_id", "scene_ids", "video_url", "task_id"}` | A single clip is ready |
-| `error` | `{"request_id", "detail"}` or `{"detail"}` | Clip error (job continues) or fatal job error |
-| `done` | `{"job_id", "video_urls": ["https://..."], "task_ids": {...}, "total": 1}` | All done — `video_urls[0]` is the final merged Directus URL |
-
-**Client example (JavaScript):**
+> **Note:** Use `fetch` + `ReadableStream` instead of `EventSource`. `EventSource` does not support custom headers needed to bypass the ngrok browser warning.
 
 ```js
-const { job_id } = await fetch('/generate', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(payload),
-}).then(r => r.json());
-
 const ctrl = new AbortController();
 const resp = await fetch(`/generate/stream/${job_id}`, {
-  headers: { 'Accept': 'text/event-stream', 'ngrok-skip-browser-warning': '1' },
+  headers: {
+    'Accept': 'text/event-stream',
+    'ngrok-skip-browser-warning': '1',  // remove when using a real domain
+  },
   signal: ctrl.signal,
 });
 
 const reader = resp.body.getReader();
 const decoder = new TextDecoder();
 let buf = '';
+
 while (true) {
   const { done, value } = await reader.read();
   if (done) break;
@@ -215,11 +201,45 @@ while (true) {
 }
 ```
 
+**SSE Events:**
+
+| Event | Data | Description |
+|-------|------|-------------|
+| `ping` | `{"elapsed": 15}` | Keepalive every `SSE_KEEPALIVE_SECONDS` seconds |
+| `progress` | `{"job_id", "progress": 0-100, "status", "requests": [...]}` | Status update when any request changes |
+| `video` | `{"request_id", "scene_ids", "video_url", "task_id"}` | One clip is ready (intermediate) |
+| `error` | `{"request_id", "detail"}` or `{"detail"}` | Clip error (job continues) or fatal job error |
+| `done` | see below | All done — final merged video ready |
+
+**`done` event data:**
+
+```json
+{
+  "job_id":     "be1654e0-...",
+  "video_urls": ["https://cms.anymateme.shop/assets/736d2969-..."],
+  "task_ids":   {"req_001": "task_grok_abc123"},
+  "total":      1,
+  "clips": [
+    {
+      "request_id":     "req_001",
+      "scene_ids":      ["sc_001", "sc_002"],
+      "task_id":        "task_grok_abc123",
+      "task_id_720p":   "task_grok_abc123",
+      "video_url":      "https://cms.anymateme.shop/assets/736d2969-...",
+      "video_url_720p": "https://tempfile.aiquickdraw.com/v/abc.mp4",
+      "status":         "done"
+    }
+  ]
+}
+```
+
+> `video_urls[0]` is the final merged + uploaded Directus URL. `clips[].task_id_720p` can be used to re-request upscale later. If `status = "done_fallback_720p"`, the 1080p was not ready in time and the 720p version was used instead.
+
 ---
 
 ### `POST /callback`
 
-Internal endpoint — KIE.AI POSTs here when a task completes. Do not call directly.
+Internal — KIE.AI POSTs here when a task completes. Do not call directly.
 
 Supports multiple KIE.AI response formats:
 - `data.info.resultUrls[0]` — Veo format
@@ -244,10 +264,8 @@ Health check.
 
 ## Scene Types & Image Input
 
-The scheduler automatically selects which image to use based on `image_input_type`:
-
-| `image_input_type` | Image used |
-|--------------------|------------|
+| `image_input_type` | Image sent to KIE.AI |
+|--------------------|----------------------|
 | `avatar` | `avatar_url` |
 | `avatar_with_product` | `avatar_with_product_url` |
 | `product` | `product_url` |
@@ -257,13 +275,12 @@ The scheduler automatically selects which image to use based on `image_input_typ
 
 ## Request Types
 
-The scheduler groups adjacent compatible scenes into a single API call when possible:
-
-| Type | Resolution | Model | Description |
-|------|-----------|-------|-------------|
+| Type | Resolution | Model | Notes |
+|------|-----------|-------|-------|
 | `lipsync` | any | APIFREE SkyReels V3 | Always standalone. Submit → poll until done |
-| `generate` | 480p / 720p | Grok or Veo | Multiple adjacent scenes can be grouped |
-| `generate+upscale` | 1080p / 4k | Veo (forced) | Generate at 720p first, then upscale via Grok |
+| `generate` | 480p / 720p | Grok or Veo | Adjacent compatible scenes can be grouped |
+| `generate+upscale` | 1080p | Veo (forced) | Generate 720p → poll `GET /api/v1/veo/get-1080p-video` (max 3×30s). Fallback to 720p if not ready |
+| `generate+upscale` | 4k | Veo (forced) | Generate 720p → `POST /api/v1/veo/get-4k-video` + callback |
 
 ---
 
@@ -271,47 +288,52 @@ The scheduler groups adjacent compatible scenes into a single API call when poss
 
 ```
 POST /generate
-      │
-      ├─ Strip audio_url from non-lipsync scenes
-      ├─ Schedule: group adjacent scenes → execution plan
-      ├─ Save job to MongoDB
-      ├─ Write plan to log/jobs.log
-      └─ Return job_id immediately
+  │
+  ├─ Strip audio_url from non-lipsync scenes (kept separately for merge)
+  ├─ Schedule: group adjacent scenes → execution plan
+  ├─ Save job to MongoDB + write plan to log/jobs.log
+  └─ Return job_id immediately
 
-      ┌── Executor (concurrent) ──────────────────────────────────────┐
-      │                                                                │
-      │  Independent requests → submit all in parallel               │
-      │  is_extend requests → wait for parent to finish first        │
-      │                                                                │
-      │  Per request:                                                  │
-      │    generate / generate+upscale → submit → wait for callback  │
-      │    lipsync → submit → poll APIFREE status until done         │
-      │                                                                │
-      │  On video ready:                                               │
-      │    if non-lipsync + has audio_url → merge audio with ffmpeg  │
-      │      (trim video/audio to match, respect offset for groups)  │
-      │                                                                │
-      └────────────────────────────────────────────────────────────────┘
-      │
-      ├─ Normalize all clips to same resolution/fps/codec if needed
-      ├─ Concat all clips in scene order
-      ├─ Upload final video to Directus
-      └─ Push SSE event "done" with Directus URL
+  ┌── Executor (concurrent) ───────────────────────────────────────────┐
+  │                                                                     │
+  │  All independent requests → submit in parallel                     │
+  │  is_extend requests → wait for parent first, then submit           │
+  │                                                                     │
+  │  Per request:                                                       │
+  │    generate      → POST to KIE.AI → wait for callback             │
+  │    generate+upscale (1080p) → generate 720p → poll for 1080p      │
+  │                               (3 attempts × 30s, fallback 720p)   │
+  │    generate+upscale (4k)   → generate 720p → POST 4K → callback   │
+  │    lipsync       → POST to APIFREE → poll status until done       │
+  │                                                                     │
+  │  After each clip is ready:                                          │
+  │    non-lipsync + has audio_url → merge audio with ffmpeg           │
+  │    (trim/pad video+audio, correct offsets for grouped scenes)      │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+  │
+  ├─ Detect format mismatches across clips (resolution, fps, codec)
+  ├─ Normalize all clips to majority-vote resolution if needed
+  ├─ Concat clips in scene order
+  ├─ Upload final video to Directus
+  └─ Set job.status = "done" → SSE pushes "done" event with Directus URL
 ```
 
 ---
 
 ## Audio Merge Rules (non-lipsync scenes)
 
-- **Audio longer than video** → trim audio
+Audio URL on non-lipsync scenes is stripped before sending to KIE.AI, then merged into the generated video via ffmpeg:
+
+- **Audio longer than video** → trim audio to video length
 - **Video longer than audio:**
   1. Cut first 3 frames (≈ 0.1s) from video
-  2. If video is still more than `audio + 1s` → trim video to `audio + 1s`
-- **Grouped scenes** (multiple scenes in one clip): audio tracks are placed at correct offsets
+  2. If still `video > audio + 1s` → trim video to `audio + 1s`
+- **Grouped scenes** (multiple scenes in one clip): each audio is placed at its correct offset
   ```
   sc_001 duration=4s → audio starts at 0s
   sc_002 duration=5s → audio starts at 4s
-  Combined audio = 9s, merged into the 9s clip
+  → combined audio = 9s merged into the 9s clip
   ```
 
 ---
@@ -320,28 +342,41 @@ POST /generate
 
 Before concatenating clips, the system detects format mismatches:
 
-- Different resolution, fps, or codec → re-encode all clips to a common format
+- **Majority vote resolution:** if 2 out of 3 clips are 1080p → normalize all to 1080p
 - Uses `scale + pad` to preserve aspect ratio (black bars if needed)
-- Target: resolution from first valid clip, 30fps, h264/aac
+- Re-encodes to h264/aac at 30fps
 - If all clips already match → skip re-encoding (fast copy concat)
 
-This is especially important when mixing Grok clips with APIFREE lipsync clips, which may have different resolutions.
+This handles mixed Grok + APIFREE lipsync clips which may have different resolutions.
+
+---
+
+## 1080p Upscale Behavior
+
+- Poll `GET /api/v1/veo/get-1080p-video` every 30s, max 3 attempts
+- If ready → use 1080p video
+- If not ready after 3 attempts → **fallback to 720p** (job still succeeds)
+- `clips[].task_id_720p` is always saved so user can retry upscale later
+- `clips[].status = "done_fallback_720p"` indicates fallback was used
 
 ---
 
 ## Retry Logic
 
-- Each individual request retries up to `MAX_RETRIES` times (default 2)
-- Delay between retries: `RETRY_DELAY_SECONDS` (default 5s)
+- Each request retries up to `MAX_RETRIES` times (default 2), delay `RETRY_DELAY_SECONDS`
 - Failed requests are marked `failed` and skipped; other requests continue
 - If a parent request fails, its `is_extend` child is automatically skipped
-- If concat/upload fails, falls back to returning individual clip URLs
+- If concat/upload fails → fallback to returning individual clip URLs
 
 ---
 
-## Logging
+## SSE Timing Guarantee
 
-All execution details are written to `log/jobs.log`:
+`job.status = "done"` is **only set by the executor** after all post-processing completes (audio merge + concat + Directus upload). The `done` SSE event is always sent with the final merged video URL, not the raw KIE.AI URL.
+
+---
+
+## Logging (`log/jobs.log`)
 
 ```
 ================================================================
@@ -350,13 +385,14 @@ All execution details are written to `log/jobs.log`:
   ratio      : 9:16
   resolution : 720p
 
-  EXECUTION PLAN  (3 requests)
+  EXECUTION PLAN  (2 requests)
   [req_001] GENERATE  model=grok  dur=10s  ...
     scenes  : ['sc_001', 'sc_002']
     prompt  : Scene 1 (0-5s)\nCreator slow...
 
 [10:23:45]  SUBMIT  job=be1654e0  req=req_001  attempt=0
   api     : KIE /api/v1/jobs/createTask (grok)
+  payload : {"model": "grok-imagine/image-to-video", ...}
 
 [10:24:58]  DONE    job=be1654e0  req=req_001
   task_id   : task_grok_abc123
@@ -369,9 +405,9 @@ All execution details are written to `log/jobs.log`:
 
 | Topic | Details |
 |-------|---------|
-| `workers=1` required | Job store uses in-memory asyncio.Event — cannot be shared across processes. For horizontal scaling, replace with Redis pub/sub |
-| Ngrok free tier | Supports 1 static domain. Use a real domain in production to remove `ngrok-skip-browser-warning` header |
-| ffmpeg required | Must be installed on the server: `apt install ffmpeg` |
-| MongoDB optional | Leave `MONGODB_URI` empty to disable persistence |
+| `workers=1` required | Job store uses in-memory asyncio.Event. For horizontal scaling, replace with Redis pub/sub |
+| Ngrok free tier | 1 static domain. Remove `ngrok-skip-browser-warning` header when using a real domain |
+| ffmpeg required | `apt install ffmpeg` |
+| MongoDB optional | Leave `MONGODB_URI` empty to disable |
 | CORS | Set `CORS_ORIGINS` to a specific domain in production |
-| Veo upscale delay | A 10s delay is added between generate 720p and upscale to allow KIE.AI to finalize the video |
+| Veo error "unable to generate audio" | Prompt triggers Google's audio filter. Remove audio/music/voice-related words from prompt |

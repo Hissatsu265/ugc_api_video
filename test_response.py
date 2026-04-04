@@ -1,117 +1,154 @@
-"""
-Standalone ngrok callback listener.
-Bật lên để nhận và in raw callback từ KIE.AI / APIFREE.
-
-Chạy: python ngrok_listener.py
-Yêu cầu: pip install fastapi uvicorn pyngrok
-"""
-
 import json
-import logging
-import uvicorn
-from datetime import datetime
-from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
-from pyngrok import ngrok, conf
+import requests
 
-# ── Config — chỉnh ở đây ─────────────────────────────────────────────────────
-PORT        = 8099
-NGROK_DOMAIN     = "nonbinding-alyssa-nonfreezing.ngrok-free.dev"
-NGROK_AUTH_TOKEN = ""   # điền nếu cần, để rỗng nếu đã auth trước
-# ─────────────────────────────────────────────────────────────────────────────
+BACKEND = "https://nonbinding-alyssa-nonfreezing.ngrok-free.dev"
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(message)s",
-    datefmt="%H:%M:%S",
-)
-logger = logging.getLogger(__name__)
+PAYLOAD = {
+    "ratio":      "9:16",
+    "resolution": "4k",
+    "model":      "veo",
+    "veo_model":  "veo3_lite",
 
-call_count = 0
+    "avatar_url":              "https://cms.anymateme.shop/assets/c86e204e-6e10-411d-8882-d73be0ee523f",
+    "product_url":             "https://cms.anymateme.shop/assets/7bb81607-0bcf-4069-94ed-78f8f64c939b",
+    "avatar_with_product_url": "https://cms.anymateme.shop/assets/027350b2-5ae7-4a6f-a265-cd4b3abb39dd",
+
+    "scenes": [
+        {
+            "scene_id": "sc_001",
+            "scene_type": "intro",
+            "duration": 3,
+            "image_input_type": "avatar",
+            "prompt": "No audio, Professional UGC intro, female creator looking at camera with a thoughtful and slightly unsure expression, natural candid behavior, subtle head tilt and light hand gesture as if considering a skincare product off-camera, mouth closed, no speaking, no dialogue, silent video, no voice over, no talking, no lipsync, soft natural indoor lighting, shallow depth of field, cozy bedroom or vanity background, vertical 9:16 framing, handheld smartphone camera feel, authentic lifestyle UGC style.",
+            "audio_url": "https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav"
+        },
+        {
+            "scene_id":         "sc_002",
+            "scene_type":       "usage",
+            "duration":         3,
+            "image_input_type": "avatar",
+            "prompt":           "No audio, Professional UGC transition, female creator reacting with a gentle smile and more confident expression, natural hand movement as if presenting or introducing a skincare product just out of frame, relaxed body language, soft daylight lighting, shallow depth of field, clean indoor background, vertical 9:16 framing, handheld smartphone camera motion, authentic lifestyle UGC style, no lipsync.",
+            "audio_url":        "https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav",
+        },
+        # {
+        #     "scene_id":         "sc_003",
+        #     "scene_type":       "lipsync",
+        #     "duration":         5,
+        #     "image_input_type": "avatar_with_product",
+        #     "prompt":           "UGC testimonial shot...",
+        #     "audio_url":        "https://pub-1407f82391df4ab1951418d04be76914.r2.dev/uploads/d9b41cdf-ea9c-41ee-8811-64f6c99d087f.wav",
+        # },
+    ],
+}
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    if NGROK_AUTH_TOKEN:
-        conf.get_default().auth_token = NGROK_AUTH_TOKEN
-    tunnel = ngrok.connect(addr=PORT, proto="http", domain=NGROK_DOMAIN)
-    logger.info("=" * 60)
-    logger.info("🌐 Public URL  : %s", tunnel.public_url)
-    logger.info("📬 Callback URL: %s/callback", tunnel.public_url)
-    logger.info("=" * 60)
-    yield
-    ngrok.kill()
+def main():
+    # ── Step 1: POST /generate ────────────────────────────────────────────────
+    print("=" * 60)
+    print("POST /generate")
+    print("=" * 60)
 
+    resp = requests.post(f"{BACKEND}/generate", json=PAYLOAD, timeout=30)
+    print(f"Status: {resp.status_code}")
 
-app = FastAPI(lifespan=lifespan)
+    if resp.status_code != 200:
+        print("Error:", resp.text)
+        return
 
+    data = resp.json()
+    print(json.dumps(data, indent=2, ensure_ascii=False))
 
-@app.post("/callback")
-async def callback(request: Request):
-    global call_count
-    call_count += 1
-    ts = datetime.now().strftime("%H:%M:%S")
+    job_id = data["job_id"]
+    print(f"\njob_id           : {job_id}")
+    print(f"estimated        : {data['estimated_seconds']:.0f}s")
+    print(f"requests in plan : {len(data['plan'])}")
+    print(f"est. cost        : ${data.get('cost_usd', 0):.4f}")
 
-    raw = await request.body()
-    headers = dict(request.headers)
+    # ── Step 2: SSE stream — chờ event done với video final ──────────────────
+    print("\n" + "=" * 60)
+    print(f"SSE /generate/stream/{job_id}")
+    print("=" * 60)
 
-    print(f"\n{'='*60}")
-    print(f"[{ts}]  CALLBACK #{call_count}")
-    print(f"{'='*60}")
+    with requests.get(
+        f"{BACKEND}/generate/stream/{job_id}",
+        stream=True,
+        timeout=700,
+        headers={"Accept": "text/event-stream"},
+    ) as stream:
+        buf = ""
+        for chunk in stream.iter_content(chunk_size=None, decode_unicode=True):
+            buf += chunk
+            while "\n\n" in buf:
+                block, buf = buf.split("\n\n", 1)
+                if not block.strip():
+                    continue
 
-    # Headers
-    print("\n── HEADERS ──")
-    for k, v in headers.items():
-        if k.lower() not in ("host", "user-agent", "accept-encoding", "connection"):
-            print(f"  {k}: {v}")
+                event    = "message"
+                raw_data = ""
+                for line in block.split("\n"):
+                    if line.startswith("event:"):
+                        event    = line[6:].strip()
+                    elif line.startswith("data:"):
+                        raw_data = line[5:].strip()
 
-    # Body
-    print("\n── BODY ──")
-    try:
-        data = json.loads(raw)
-        print(json.dumps(data, indent=2, ensure_ascii=False))
-
-        # Quick summary
-        print("\n── SUMMARY ──")
-        task_id = data.get("taskId") or (data.get("data") or {}).get("taskId")
-        code    = data.get("code")
-        msg     = data.get("msg")
-        inner   = data.get("data") or {}
-
-        print(f"  taskId : {task_id}")
-        print(f"  code   : {code}")
-        print(f"  msg    : {msg}")
-
-        # Try extract video URL
-        video_url = (
-            data.get("outputUrl")
-            or inner.get("outputUrl")
-            or (data.get("output") or {}).get("url")
-        )
-        if not video_url:
-            rj = inner.get("resultJson") or data.get("resultJson")
-            if rj:
                 try:
-                    urls = json.loads(rj).get("resultUrls", [])
-                    if urls:
-                        video_url = urls[0]
+                    d = json.loads(raw_data)
                 except Exception:
-                    pass
+                    continue
 
-        print(f"  video  : {video_url or '(not found)'}")
+                if event == "ping":
+                    print(f"  · ping {d.get('elapsed')}s — still processing...")
 
-    except json.JSONDecodeError:
-        print(f"  (raw, not JSON):")
-        print(f"  {raw.decode('utf-8', errors='replace')}")
+                elif event == "progress":
+                    reqs     = d.get("requests", [])
+                    statuses = " | ".join(
+                        f"{r['request_id']} [{r['status']}]" for r in reqs
+                    )
+                    print(f"  ▸ {d['progress']}%  {statuses}")
 
-    print(f"{'='*60}\n")
-    return {"status": "ok"}
+                elif event == "video":
+                    # Clip lẻ xong — log nhẹ, không cần xử lý
+                    print(
+                        f"  ✓ clip ready  req={d['request_id']}"
+                        f"  scenes={d['scene_ids']}"
+                    )
 
+                elif event == "error":
+                    detail = d.get("detail", "")
+                    req_id = d.get("request_id", "")
+                    if req_id:
+                        # Lỗi 1 clip — vẫn tiếp tục chờ done
+                        print(f"  ✗ clip error  req={req_id}: {detail}")
+                    else:
+                        # Lỗi toàn job
+                        print(f"\n  ✗ JOB ERROR: {detail}")
+                        return
 
-@app.get("/")
-def health():
-    return {"status": "running", "callbacks_received": call_count}
+                elif event == "done":
+                    print(f"\n{'=' * 60}")
+                    print(f"  DONE")
+                    print(f"{'=' * 60}")
+
+                    video_urls = d.get("video_urls", [])
+                    if not video_urls:
+                        print("  ⚠ No video URL returned")
+                        return
+
+                    # Video cuối đã ghép + upload Directus
+                    print(f"\n  🎬 Final video:")
+                    print(f"     {video_urls[0]}")
+
+                    # Nếu concat/upload lỗi → fallback trả nhiều clip lẻ
+                    if len(video_urls) > 1:
+                        print(f"\n  ⚠ Fallback — {len(video_urls)} clips (concat failed):")
+                        for i, url in enumerate(video_urls, 1):
+                            print(f"     [{i}] {url}")
+
+                    print(f"\n  task_ids:")
+                    for req_id, tid in d.get("task_ids", {}).items():
+                        print(f"    {req_id} → {tid}")
+                    return
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=PORT, log_level="warning")
+    main()
