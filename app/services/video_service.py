@@ -175,16 +175,103 @@ async def submit_grok_extend(req: VideoRequest, original_task_id: str) -> str:
     return _extract_kie_task_id(data)
 
 
-# ── Grok Upscale ──────────────────────────────────────────────────────────────
+# ── Veo 1080P — polling (GET, no callback) ───────────────────────────────────
 
-async def submit_grok_upscale(task_id_720p: str) -> str:
+class Veo1080pNotReadyError(Exception):
+    """Raised when 1080p is not ready after max attempts — caller should fallback to 720p."""
+    pass
+
+
+async def poll_veo_1080p(task_id: str, index: int = 0,
+                         max_attempts: int = 3, poll_interval: float = 30.0) -> str:
+    """
+    Poll GET /api/v1/veo/get-1080p-video until 1080p is ready.
+    Returns video URL when done.
+    Raises Veo1080pNotReadyError if not ready after max_attempts → caller fallbacks to 720p.
+    Raises HTTPException on permanent auth/server error.
+    """
+    import logging as _logging
+    _logger = _logging.getLogger(__name__)
+
+    url = f"{settings.kie_api_base}/api/v1/veo/get-1080p-video"
+
+    for attempt in range(max_attempts):
+        await asyncio.sleep(poll_interval if attempt > 0 else 5.0)
+
+        params = {"taskId": task_id, "index": index}
+        _logger.info(
+            "Polling 1080p (attempt %d/%d): GET %s?taskId=%s&index=%d",
+            attempt + 1, max_attempts, url, task_id, index,
+        )
+
+        async with httpx.AsyncClient(timeout=30) as client:
+            try:
+                resp = await client.get(url, params=params, headers=_KIE_HEADERS())
+                data = resp.json()
+            except Exception as e:
+                _logger.warning("1080p poll network error: %s", e)
+                continue
+
+        code = data.get("code")
+        _logger.info("1080p poll response: code=%s msg=%s data=%s", code, data.get("msg", ""), data.get("data"))
+
+        if code == 200:
+            result_url = (data.get("data") or {}).get("resultUrl")
+            if result_url:
+                _logger.info("1080p ready: %s", result_url)
+                return result_url
+            continue
+
+        # Hard errors — no point retrying
+        if code in (401, 402, 404, 455, 500):
+            raise HTTPException(
+                status_code=502,
+                detail=f"1080p poll permanent error code={code}: {data.get('msg')}",
+            )
+        # 422/429 — still processing, keep polling
+
+    raise Veo1080pNotReadyError(
+        f"1080p not ready after {max_attempts} attempts (taskId={task_id}) — fallback to 720p"
+    )
+
+
+# ── Veo 4K — POST with callback ───────────────────────────────────────────────
+
+async def submit_veo_4k(task_id: str, index: int = 0) -> str:
+    """
+    POST /api/v1/veo/get-4k-video — triggers 4K generation.
+    Returns taskId from response. Result comes via callback.
+    """
+    import logging as _logging
+    _logger = _logging.getLogger(__name__)
+
     payload = {
-        "model": "grok-imagine/upscale",
-        "input": {"task_id": task_id_720p},
+        "taskId":      task_id,
+        "index":       index,
         "callBackUrl": settings.callback_url,
     }
-    url  = f"{settings.kie_api_base}/api/v1/jobs/createTask"
+    url = f"{settings.kie_api_base}/api/v1/veo/get-4k-video"
+
+    _logger.info(
+        "Submitting 4K: POST %s  taskId=%s  callBackUrl=%s",
+        url, task_id, settings.callback_url,
+    )
+
     data = await _post(url, payload, _KIE_HEADERS())
+    _logger.info("4K submit response: %s", data)
+
+    # 4K may return 422 with resultUrls if already generated
+    if data.get("code") == 422:
+        inner = data.get("data") or {}
+        result_urls = inner.get("resultUrls") or []
+        if result_urls:
+            _logger.info("4K already generated: %s", result_urls[0])
+            return result_urls[0]   # return URL directly, not a task_id
+        # still processing — task_id same as original
+        task_id_4k = inner.get("taskId") or task_id
+        _logger.info("4K still processing, taskId=%s", task_id_4k)
+        return task_id_4k
+
     return _extract_kie_task_id(data)
 
 

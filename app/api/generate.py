@@ -1,3 +1,4 @@
+
 """
 POST /generate  → trả job_id + execution plan preview ngay
 GET /generate/stream/{job_id}  → SSE: progress + video per request + done
@@ -28,32 +29,26 @@ async def generate(req: VideoGenerateRequest):
     job_id = str(uuid.uuid4())
 
     # ── Tách audio_url khỏi scene non-lipsync ────────────────────────────────
-    # Scene non-lipsync có audio_url → tách ra để merge sau khi video xong,
-    # xóa khỏi scene data để không ảnh hưởng scheduler/prompt.
-    # Scene lipsync giữ nguyên audio_url (APIFREE cần nó).
-    scenes_raw    = req.model_dump()["scenes"]
-    non_lipsync_audio: dict[str, str] = {}   # scene_id → audio_url
+    # Dump 1 lần duy nhất, deepcopy để tránh shared reference
+    import copy
+    all_scenes_dump = req.model_dump()["scenes"]
 
+    # scenes_input_with_audio: bản đầy đủ với audio_url gốc (dùng để merge sau)
+    scenes_input_with_audio = copy.deepcopy(all_scenes_dump)
+
+    # scenes_raw: xóa audio_url khỏi non-lipsync (gửi vào scheduler/prompt)
+    scenes_raw = copy.deepcopy(all_scenes_dump)
+    non_lipsync_audio: dict[str, str] = {}
     for scene in scenes_raw:
         if scene.get("scene_type") != "lipsync" and scene.get("audio_url"):
             non_lipsync_audio[scene["scene_id"]] = scene["audio_url"]
-            scene["audio_url"] = None   # xóa khỏi input trước khi parse
-
-    # scenes_input_with_audio: giữ bản gốc (có audio_url) để merge sau này
-    scenes_input_with_audio = req.model_dump()["scenes"]
-    for scene in scenes_input_with_audio:
-        if scene.get("scene_type") != "lipsync":
-            scene["audio_url"] = non_lipsync_audio.get(scene["scene_id"])
+            scene["audio_url"] = None
 
     req_data = req.model_dump()
-    req_data["scenes"] = scenes_raw   # scenes đã xóa audio_url non-lipsync
+    req_data["scenes"] = scenes_raw
 
     try:
         payload = parse_payload(req_data)
-        logger.info("scenes_raw audio check: %s", [(s['scene_id'], s.get('audio_url')) for s in req_data['scenes']])
-        print("Scenes with audio URLs:=====================")
-        for s in req_data['scenes']:
-            print(f"  - {s['scene_id']}: {s.get('audio_url')}")
         plan    = schedule(payload)
     except (ValueError, KeyError) as e:
         raise HTTPException(status_code=422, detail=str(e))
@@ -181,9 +176,9 @@ async def stream_job(job_id: str):
                 yield _sse("error", {"detail": f"Job {job_id} not found or expired"})
                 return
 
-            # Push video mới xong
+            # Push video mới xong (cả done và done_fallback_720p)
             for r in job.requests:
-                if (r.status == "done" and r.request_id not in sent_videos
+                if (r.status in ("done", "done_fallback_720p") and r.request_id not in sent_videos
                         and r.video_url and not r.request_id.endswith("_gen")):
                     sent_videos.add(r.request_id)
                     yield _sse("video", {
@@ -223,6 +218,20 @@ async def stream_job(job_id: str):
                     "video_urls": job.video_urls,
                     "task_ids":   job.task_ids,
                     "total":      len(job.video_urls),
+                    # clips: per-request info with task_id_720p for future upscale
+                    "clips": [
+                        {
+                            "request_id":    r.request_id,
+                            "scene_ids":     r.scene_ids,
+                            "task_id":       r.task_id,
+                            "task_id_720p":  r.task_id_720p,
+                            "video_url":     r.video_url,
+                            "video_url_720p": r.video_url_720p,
+                            "status":        r.status,
+                        }
+                        for r in job.requests
+                        if not r.request_id.endswith("_gen")
+                    ],
                 })
                 return
 

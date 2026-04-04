@@ -417,10 +417,46 @@ async def concat_videos(video_paths: list[str]) -> str:
             "Clips need normalization — widths=%s heights=%s fps=%s codecs=%s",
             widths, heights, fpss, codecs,
         )
-        # Target: lấy từ clip đầu tiên hợp lệ, fallback về default
-        first_valid = next((i for i in infos if i["width"]), None)
-        target_w = first_valid["width"]  if first_valid else _NORMALIZE_WIDTH
-        target_h = first_valid["height"] if first_valid else _NORMALIZE_HEIGHT
+        # Target: majority vote — chọn resolution xuất hiện nhiều nhất
+        # Nếu có 2 clip 1080p và 1 clip 720p → normalize về 1080p
+        from collections import Counter
+        res_votes = Counter(
+            (i["width"], i["height"])
+            for i in infos
+            if i["width"] and i["height"]
+        )
+        # =========================================================
+        # if res_votes:
+        #     (target_w, target_h), vote_count = res_votes.most_common(1)[0]
+        #     logger.info(
+        #         "Normalize target by majority vote: %dx%d (%d/%d clips)",
+        #         target_w, target_h, vote_count, len(infos),
+        #     )
+        # else:
+        #     target_w, target_h = _NORMALIZE_WIDTH, _NORMALIZE_HEIGHT
+        #     logger.info("Normalize target: fallback to default %dx%d", target_w, target_h)
+        UHD_THRESHOLD = 3840  # width >= 3840 coi là 4K
+
+        uhd_clips = [
+            (i["width"], i["height"])
+            for i in infos
+            if i["width"] >= UHD_THRESHOLD
+        ]
+
+        if uhd_clips:
+            # Nếu có nhiều clip 4K khác nhau (4K, 4K+) → lấy cái lớn nhất
+            target_w, target_h = max(uhd_clips, key=lambda r: r[0] * r[1])
+            logger.info("4K clip detected — normalize target: %dx%d", target_w, target_h)
+        elif res_votes:
+            (target_w, target_h), vote_count = res_votes.most_common(1)[0]
+            logger.info(
+                "Normalize target by majority vote: %dx%d (%d/%d clips)",
+                target_w, target_h, vote_count, len(infos),
+            )
+        else:
+            target_w, target_h = _NORMALIZE_WIDTH, _NORMALIZE_HEIGHT
+            logger.info("Normalize target: fallback to default %dx%d", target_w, target_h)
+        # ===========================================================
         target_fps = _NORMALIZE_FPS
 
         normalized: list[Path] = []
